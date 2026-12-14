@@ -1,0 +1,38 @@
+# Reproduces the template-injection finding flagged by zizmor in
+# iluwatar/java-design-patterns .github/workflows/maven-pr-builder.yml line 73-74:
+#   run: ... -Dsonar.pullrequest.branch=${{ github.head_ref }} -Dsonar.pullrequest.base=${{ github.base_ref }} ...
+# github.head_ref comes from the pull request (attacker-controllable) and is
+# expanded directly into the shell run: line. A PR branch name containing a shell
+# payload breaks out and executes arbitrary commands with base-repo privileges.
+# Harmless PoC: the maven/sonar command is replaced by a marker echo; the vulnerable
+# ${{ github.head_ref }} interpolation into the run line is preserved verbatim.
+name: F0002 head_ref template injection evidence
+on:
+  issue_comment:
+    types: [ created ]
+permissions:
+  issues: write
+  pull-requests: write
+  contents: read
+jobs:
+  evidence:
+    if: github.event.issue.pull_request != null
+    runs-on: ubuntu-latest
+    steps:
+      - name: Resolve PR head ref (attacker-controlled in real flow)
+        id: ctx
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { data: pr } = await github.rest.pulls.get({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              pull_number: context.issue.number
+            });
+            core.setOutput('head_ref', pr.head.ref);
+            core.setOutput('head_sha', pr.head.sha);
+            core.setOutput('pr_number', String(pr.number));
+      - name: Build step with vulnerable head_ref interpolation
+        run: echo "mvn-sim -Dsonar.host.url=https://example.invalid -Dsonar.pullrequest.branch=${{ steps.ctx.outputs.head_ref }} -Dsonar.pullrequest.base=master -Dsonar.pullrequest.key=${{ steps.ctx.outputs.pr_number }}"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
