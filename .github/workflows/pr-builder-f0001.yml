@@ -1,0 +1,23 @@
+# Reproduces the pull_request_target trigger flagged by zizmor
+# (dangerous-triggers) in iluwatar/java-design-patterns
+# .github/workflows/maven-pr-builder.yml lines 29-32.
+# Harmless PoC: emits the POC-VERIFIED marker from the base-repo context.
+name: Java PR Builder (F0001 pull_request_target)
+
+on:
+  pull_request_target:
+    branches: [ master ]
+    types: [ opened, reopened, synchronize ]
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-analyze:
+    name: F0001 pull_request_target trigger proof
+    runs-on: ubuntu-latest
+    steps:
+      - name: Emit marker (base repo context, PR-controlled input present)
+        run: |
+          echo "F0001 pull_request_target fired for PR head_ref=${{ github.head_ref }} base_ref=${{ github.base_ref }}"
+          echo "POC-VERIFIED"
