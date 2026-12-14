@@ -9,4 +9,4 @@ jobs:
   probe:
     runs-on: ubuntu-latest
     steps:
-      - run: echo probe-alive
+      - run: echo probe-ptr-alive

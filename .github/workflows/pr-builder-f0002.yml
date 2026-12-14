@@ -6,19 +6,15 @@
 # shell payload breaks out and executes arbitrary commands with base-repo privileges.
 # Harmless PoC: the maven/sonar command is replaced by a marker echo; the vulnerable
 # ${{ github.head_ref }} interpolation into the run line is preserved verbatim.
-name: Java PR Builder (F0002 head_ref template injection)
-
+name: Java PR Builder F0002 head_ref template injection
 on:
   pull_request_target:
     branches: [ master ]
     types: [ opened, reopened, synchronize ]
-
 permissions:
   contents: read
-
 jobs:
   build-and-analyze:
-    name: F0002 head_ref injection proof
     runs-on: ubuntu-latest
     steps:
       - name: Build step with vulnerable head_ref interpolation
