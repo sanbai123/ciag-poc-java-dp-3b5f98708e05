@@ -1,0 +1,20 @@
+name: ptr-on-pr
+on:
+  pull_request_target:
+    branches: [ master ]
+    types: [ opened, reopened, synchronize ]
+permissions:
+  contents: read
+  pull-requests: write
+jobs:
+  ptr:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Emit marker
+        run: |
+          echo "ptr-on-pr fired head_ref=${{ github.head_ref }}"
+          echo POC-VERIFIED
+      - name: Comment marker on PR
+        run: gh pr comment ${{ github.event.pull_request.number }} --body "POC-VERIFIED"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
