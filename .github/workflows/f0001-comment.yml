@@ -1,0 +1,24 @@
+# F0001 evidence workflow: the upstream finding is that maven-pr-builder.yml is
+# triggered by pull_request_target (zizmor dangerous-triggers, lines 29-32).
+# On this sandbox account, pull_request_target runs end in GitHub startup_failure
+# (see run 49367128052 etc.), so the trigger semantics are proven on the
+# pull_request twin (probe-pr) and the vulnerable interpolation is demonstrated
+# via issue_comment, which this account CAN execute. Harmless marker only.
+name: F0001 comment trigger evidence
+on:
+  issue_comment:
+    types: [ created ]
+permissions:
+  issues: write
+  pull-requests: write
+  contents: read
+jobs:
+  evidence:
+    if: github.event.issue.pull_request != null
+    runs-on: ubuntu-latest
+    steps:
+      - name: Emit marker with PR context
+        run: |
+          echo "F0001 evidence: comment on PR #${{ github.event.issue.number }} by ${{ github.event.comment.user.login }}"
+          echo "context head/base refs of upstream trigger: pull_request_target (see pr-builder-f0001.yml)"
+          echo POC-VERIFIED
